@@ -1,0 +1,12 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\myproj\\myapp",
+    "\\sentimentAnalysis",
+    "\\sentimentAnalysis\\myapp",
+    "\\sentimentAnalysis\\sentimentAnalysis",
+    "\\sentimentAnalysis\\templates"
+  ],
+  "SelectedNode": "\\sentimentAnalysis\\myapp\\views.py",
+  "PreviewInSolutionExplorer": false
+}

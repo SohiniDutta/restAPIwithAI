@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-200 min-h-screen flex flex-col items-center">
+
+    <!-- Header -->
+    <header class="w-full bg-white shadow-md py-4 px-8 flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-gray-800">AI as a Service</h1>
+        <nav>
+            <!-- <ul class="flex space-x-6 text-gray-600 font-medium">
+                 <li><a href="#sentiment" class="hover:text-indigo-600">Sentiment</a></li>
+                 <li><a href="#summarize" class="hover:text-indigo-600">Summarize</a></li>
+                 <li><a href="#translate" class="hover:text-indigo-600">Translate</a></li>
+             </ul>-->
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow w-full max-w-4xl mt-10 px-6">
+        <!-- Welcome -->
+        <section class="text-center mb-10">
+            <h2 class="text-3xl font-bold text-gray-800">Choose Your AI Service</h2>
+            <p class="text-gray-600 mt-2">Select a tool below and let AI assist you.</p>
+        </section>
+
+        <!-- Cards -->
+        <div class="grid md:grid-cols-3 gap-6">
+            <!-- Sentiment -->
+            <div id="sentiment" class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition">
+                <h3 class="text-xl font-semibold text-indigo-600 mb-4">Sentiment Analysis</h3>
+                <textarea id="sentimentInput" placeholder="Enter text here..." class="w-full h-24 p-3 border rounded-lg focus:ring-2 focus:ring-indigo-400 outline-none"></textarea>
+                <button onclick="analyzeSentiment()" class="mt-4 w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700">Analyze</button>
+                <div id="sentimentResult" class="mt-4 text-gray-700 font-medium"></div>
+            </div>
+
+            <!-- Summarizer -->
+            <div id="summarize" class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition">
+                <h3 class="text-xl font-semibold text-green-600 mb-4">Text Summarizer</h3>
+                <textarea id="summaryInput" placeholder="Paste long text here..." class="w-full h-24 p-3 border rounded-lg focus:ring-2 focus:ring-green-400 outline-none"></textarea>
+                <button onclick="summarizeText()" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">Summarize</button>
+                <div id="summaryResult" class="mt-4 text-gray-700 font-medium"></div>
+            </div>
+
+            <!-- Translator -->
+            <div id="translate" class="bg-white rounded-2xl shadow-lg p-6 hover:shadow-xl transition">
+                <h3 class="text-xl font-semibold text-blue-600 mb-4">Language Translator</h3>
+                <textarea id="translateInput" placeholder="Enter English text..." class="w-full h-24 p-3 border rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"></textarea>
+                <button onclick="translateText()" class="mt-4 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">Translate (EN - FR)</button>
+                <div id="translateResult" class="mt-4 text-gray-700 font-medium"></div>
+            </div>
+        </div>
+        {% csrf_token %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-white shadow-inner py-4 mt-10 text-center text-gray-500 text-sm">
+        Copyright 2025 AI Services Platform.
+    </footer>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- JS for API Calls -->
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        let csrftoken = getCookie('csrftoken');
+
+
+
+
+        function analyzeSentiment() {
+            let text = $("#sentimentInput").val();
+            $.ajax({
+                url: "/api/sentiment/",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ text: text }),
+                headers: { "X-CSRFToken": csrftoken },
+                success: function (data) {
+                    console.log(data)
+                    $("#sentimentResult").text("Sentiment: " + data.sentiment);
+                },
+                error: function (xhr) {
+                    $("#sentimentResult").text("Error: " + xhr.responseText);
+                }
+            });
+        }
+
+        function summarizeText() {
+            let text = $("#summaryInput").val();
+            $.ajax({
+                url: "/api/summarize/",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ text: text }),
+                headers: { "X-CSRFToken": csrftoken },
+                success: function (data) {
+                    $("#summaryResult").text("Summary: " + data.summary);
+                },
+                error: function (xhr) {
+                    $("#summaryResult").text("Error: " + xhr.responseText);
+                }
+            });
+        }
+
+        function translateText() {
+            let text = $("#translateInput").val();
+            $.ajax({
+                url: "/api/translate/",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify({ text: text }),
+                headers: { "X-CSRFToken": csrftoken },
+                success: function (data) {
+                    $("#translateResult").text("Translation: " + data.translation);
+                },
+                error: function (xhr) {
+                    $("#translateResult").text("Error: " + xhr.responseText);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
